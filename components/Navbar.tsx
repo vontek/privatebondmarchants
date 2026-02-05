@@ -20,7 +20,8 @@ export function Navbar() {
     const navLinks = [
         { href: "/treasury", label: "Treasury" },
         { href: "/ach-wire", label: "ACH/Wire" },
-        { href: "/tax-compliance", label: "Tax Compliance" }
+        { href: "/tax-compliance", label: "Tax Compliance" },
+        { href: "/developers", label: "Developers" }
     ];
 
     return (

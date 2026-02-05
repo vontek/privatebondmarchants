@@ -1,10 +1,42 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Landmark, ShieldCheck, ArrowRight } from "lucide-react";
+import { Landmark, ShieldCheck, ArrowRight, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function LoginPage() {
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
+
+    const handleLogin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        setError("");
+
+        try {
+            const response = await fetch('/api/v1/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                // In a real app, we'd store the token and redirect
+                window.location.href = "/dashboard";
+            } else {
+                setError("Invalid business credentials. Please verify your security key.");
+            }
+        } catch (err) {
+            setError("Authentication service unavailable. Please try again later.");
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     return (
         <div className="min-h-screen bg-[#040405] text-[#f4f4f5] font-sans flex flex-col">
             <header className="px-8 py-10 flex justify-between items-center max-w-7xl mx-auto w-full">
@@ -34,11 +66,20 @@ export default function LoginPage() {
                             <p className="text-zinc-500 text-sm">Access your US Treasury Ledger</p>
                         </div>
 
-                        <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
+                        {error && (
+                            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-500 font-medium">
+                                {error}
+                            </div>
+                        )}
+
+                        <form className="space-y-6" onSubmit={handleLogin}>
                             <div>
                                 <label className="block text-[10px] uppercase tracking-widest font-bold text-zinc-500 mb-2">Business Email</label>
                                 <input
                                     type="email"
+                                    required
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
                                     className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition-colors"
                                     placeholder="name@company.com"
                                 />
@@ -46,10 +87,13 @@ export default function LoginPage() {
                             <div>
                                 <div className="flex justify-between mb-2">
                                     <label className="block text-[10px] uppercase tracking-widest font-bold text-zinc-500">Security Key</label>
-                                    <button className="text-[10px] uppercase tracking-widest font-bold text-blue-500 hover:text-blue-400 transition-colors">Forgot?</button>
+                                    <button type="button" className="text-[10px] uppercase tracking-widest font-bold text-blue-500 hover:text-blue-400 transition-colors">Forgot?</button>
                                 </div>
                                 <input
                                     type="password"
+                                    required
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
                                     className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition-colors"
                                     placeholder="••••••••"
                                 />
@@ -60,9 +104,13 @@ export default function LoginPage() {
                                 <span className="text-[10px] text-zinc-400 font-medium">Biometric MFA Required for Settlement</span>
                             </div>
 
-                            <button className="w-full bg-white text-black font-bold py-4 rounded-lg flex items-center justify-center gap-2 hover:bg-zinc-200 transition-all">
-                                Login to Dashboard
-                                <ArrowRight size={16} />
+                            <button
+                                type="submit"
+                                disabled={isSubmitting}
+                                className="w-full bg-white text-black font-bold py-4 rounded-lg flex items-center justify-center gap-2 hover:bg-zinc-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : "Login to Dashboard"}
+                                {!isSubmitting && <ArrowRight size={16} />}
                             </button>
                         </form>
                     </div>
